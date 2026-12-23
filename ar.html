@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>麻酥糖｜真实 AR</title><link rel="stylesheet" href="style.css"><script src="vendor/aframe.min.js"></script><script src="vendor/aframe-ar.js"></script><script src="shop.js"></script></head>
+<body class="arbody">
+<a-scene id="scene" embedded vr-mode-ui="enabled:false" device-orientation-permission-ui="enabled:false" renderer="alpha:true;antialias:true;colorManagement:true;precision:medium;" arjs="sourceType:webcam;sourceWidth:640;sourceHeight:480;displayWidth:640;displayHeight:480;debugUIEnabled:false;detectionMode:mono;patternRatio:0.5;cameraParametersUrl:vendor/camera_para.dat;maxDetectionRate:30;trackingMethod:best;">
+<a-marker id="target" type="pattern" url="assets/nanhuo.patt" size="1" emitevents="true" smooth="false"><a-entity id="shop" nanhuo-shop></a-entity></a-marker>
+<a-entity camera></a-entity><a-entity light="type:ambient;color:#fff8e7;intensity:1.45"></a-entity><a-entity light="type:directional;color:#fff3d7;intensity:2.2" position="-3 5 4"></a-entity>
+</a-scene>
+<div class="arhud"><div class="bar"><span class="tag">南货铺 · AR 01</span><a class="ghost" href="index.html">退出</a></div><div class="reticle" id="reticle"><span>将摄像头对准<br>完整的黑白识别图</span></div><section class="arstory"><span id="phase" class="phase">摄像头 · 等待识别</span><div class="storyrow"><div><h2 id="storyTitle">寻找食单上的图案</h2><p id="storyText">保持图案完整，慢慢移动手机。</p></div><button id="replay" hidden>重播</button></div></section></div>
+<div class="error" id="error" hidden><h2>暂时无法打开摄像头</h2><p id="errorMsg">请在 Safari 或 Chrome 中打开 HTTPS 网页，允许相机权限。</p><a href="index.html" class="primary">返回识别卡</a></div>
+<script>
+window.__arStats={found:0,lost:0,tracked:false,transforms:[]};
+const target=document.getElementById('target'),shop=document.getElementById('shop'),reticle=document.getElementById('reticle'),phase=document.getElementById('phase'),storyTitle=document.getElementById('storyTitle'),storyText=document.getElementById('storyText'),replay=document.getElementById('replay'),err=document.getElementById('error');
+let found=false;
+function setStory(p,t,s){phase.textContent=p;storyTitle.textContent=t;storyText.textContent=s}
+window.setPastryStory=setStory;
+target.addEventListener('markerFound',()=>{found=true;window.__arStats.found++;window.__arStats.tracked=true;reticle.classList.add('hidden');replay.hidden=false;shop.components['nanhuo-shop']?.start();});
+target.addEventListener('markerLost',()=>{found=false;window.__arStats.lost++;window.__arStats.tracked=false;reticle.classList.remove('hidden');replay.hidden=true;shop.components['nanhuo-shop']?.stop();setStory('识别图已移开','对准食单继续','模型仅在识别到图案时显示。')});
+replay.addEventListener('click',()=>{if(found)shop.components['nanhuo-shop']?.start()});
+const sample=setInterval(()=>{if(found){let m=target.object3D.matrix.elements;window.__arStats.transforms.push([m[12],m[13],m[14]]);if(window.__arStats.transforms.length>300)window.__arStats.transforms.shift()}},200);
+function fail(e){document.getElementById('errorMsg').textContent='无法启动相机。请检查浏览器相机权限及 HTTPS 地址，或用 Safari/Chrome 打开。';err.hidden=false;}
+window.addEventListener('camera-error',fail);
+function alignCamera(){const v=document.querySelector('video');if(!v?.videoWidth||!v?.videoHeight)return;const W=window.innerWidth,H=window.innerHeight,scale=Math.max(W/v.videoWidth,H/v.videoHeight),w=v.videoWidth*scale,h=v.videoHeight*scale;const style=document.documentElement.style;style.setProperty('--ar-x',((W-w)/2)+'px');style.setProperty('--ar-y',((H-h)/2)+'px');style.setProperty('--ar-w',w+'px');style.setProperty('--ar-h',h+'px');}
+window.addEventListener('resize',alignCamera);window.visualViewport?.addEventListener('resize',alignCamera);window.addEventListener('arjs-video-loaded',()=>{document.body.dataset.camera='ready';err.hidden=true;alignCamera()});const layoutTimer=setInterval(alignCamera,350);
+if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)fail();
+setTimeout(()=>{if(!document.querySelector('video')&&!found)fail()},18000);
+window.addEventListener('pagehide',()=>{clearInterval(sample);clearInterval(layoutTimer);document.querySelectorAll('video').forEach(v=>v.srcObject?.getTracks().forEach(t=>t.stop()))});
+</script></body></html>
