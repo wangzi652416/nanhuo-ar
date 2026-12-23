@@ -1,4 +1,4 @@
-# 南货铺的咖啡时间 | 麻酥糖 WebAR 原型
-真实 AR.js 图案识别、位置跟踪与丢失隐藏。手机打开 https://wangzi652416.github.io/nanhuo-ar/ ，电脑或纸上展示 marker.html 的识别图。相机权限由使用者提供，图像在本机浏览器处理。测试模型不是历史实拍。史料：宁波日报《南货店的学徒生涯》2022-11-29：https://daily.cnnb.com.cn/nbrb/html/2022-11/29/content_1343250.htm?div=0
-
-Libraries: [AR.js 3.4.8](https://github.com/AR-js-org/AR.js/tree/3.4.8), [A-Frame 1.6.0](https://github.com/aframevr/aframe/tree/v1.6.0). See respective upstream licenses. All other model geometry and marker art are original prototype work.
+# 南货铺的咖啡时间 · 桌面 AR
+无需识别码。手机扫码打开 ar.html，通过 AR Quick Look (iOS) 或 WebXR/Scene Viewer (支持 AR 的 Android) 识别平面并放置动画模型。网页也支持直接拖动旋转 3D 预览。14 秒模型动画为设计演绎。模型约 26 cm 宽，可在设备系统 AR 中缩放。
+- [Apple AR Quick Look](https://developer.apple.com/quick-look-gallery/)
+- [model-viewer AR](https://modelviewer.dev/examples/augmentedreality/), Apache-2.0
